@@ -4,6 +4,22 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      model:
+        description: Hugging Face GGUF repository
+        required: false
+        default: LiquidAI/LFM2.5-8B-A1B-GGUF
+        type: string
+      model-file:
+        description: GGUF filename in repository
+        required: false
+        default: LFM2.5-8B-A1B-Q4_K_M.gguf
+        type: string
+      context-size:
+        description: Model context window
+        required: false
+        default: '131072'
+        type: string
 permissions:
   contents: read
 jobs:
@@ -13,6 +29,10 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./
         id: gateway
+        with:
+          model: ${{ inputs.model || 'LiquidAI/LFM2.5-8B-A1B-GGUF' }}
+          model-file: ${{ inputs.model-file || 'LFM2.5-8B-A1B-Q4_K_M.gguf' }}
+          context-size: ${{ inputs.context-size || '131072' }}
       - name: Test APIs
         run: node tests/api.mjs "${{ steps.gateway.outputs.model }}"
       - name: Upload artifacts
@@ -23,3 +43,18 @@ jobs:
           path: .artifacts/api-results.json
           include-hidden-files: true
           if-no-files-found: warn
+  cache-hit:
+    needs: gateway
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        id: gateway
+        with:
+          model: ${{ inputs.model || 'LiquidAI/LFM2.5-8B-A1B-GGUF' }}
+          model-file: ${{ inputs.model-file || 'LFM2.5-8B-A1B-Q4_K_M.gguf' }}
+          context-size: ${{ inputs.context-size || '131072' }}
+      - name: Verify cross-job cache hit
+        run: test "${{ steps.gateway.outputs.cache-hit }}" = "true"
+      - name: Test APIs
+        run: node tests/api.mjs "${{ steps.gateway.outputs.model }}"

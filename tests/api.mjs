@@ -66,3 +66,99 @@ for (const api of apis) {
     console.log(`${api.name} (${transport}): received model output`);
   }
 }
+
+const toolPrompt = 'What is the weather in Tokyo? Call the get_weather tool.';
+const toolParams = {
+  type: 'object',
+  properties: { city: { type: 'string' } },
+  required: ['city'],
+};
+const toolChecks = [
+  {
+    name: 'chat-completions-tool',
+    path: '/v1/chat/completions',
+    headers: bearer,
+    body: {
+      model,
+      max_tokens: 128,
+      messages: [{ role: 'user', content: toolPrompt }],
+      tools: [{
+        type: 'function',
+        function: {
+          name: 'get_weather',
+          description: 'Get current weather for a city.',
+          parameters: toolParams,
+        },
+      }],
+      tool_choice: 'auto',
+    },
+    extract: data => {
+      const call = data.choices?.[0]?.message?.tool_calls?.find(tc => tc.function?.name === 'get_weather');
+      assert(call, `chat-completions-tool: missing get_weather tool call: ${JSON.stringify(data)}`);
+      return String(call.function.arguments || '');
+    },
+  },
+  {
+    name: 'responses-tool',
+    path: '/v1/responses',
+    headers: bearer,
+    body: {
+      model,
+      max_output_tokens: 128,
+      input: toolPrompt,
+      tools: [{
+        type: 'function',
+        name: 'get_weather',
+        description: 'Get current weather for a city.',
+        parameters: toolParams,
+      }],
+      tool_choice: 'auto',
+    },
+    extract: data => {
+      const call = (data.output || []).find(item => item.type === 'function_call' && item.name === 'get_weather');
+      assert(call, `responses-tool: missing get_weather function_call: ${JSON.stringify(data)}`);
+      return String(call.arguments || '');
+    },
+  },
+  {
+    name: 'messages-tool',
+    path: '/v1/messages',
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+    body: {
+      model,
+      max_tokens: 128,
+      messages: [{ role: 'user', content: toolPrompt }],
+      tools: [{
+        name: 'get_weather',
+        description: 'Get current weather for a city.',
+        input_schema: toolParams,
+      }],
+    },
+    extract: data => {
+      const call = (data.content || []).find(item => item.type === 'tool_use' && item.name === 'get_weather');
+      assert(call, `messages-tool: missing get_weather tool_use: ${JSON.stringify(data)}`);
+      return JSON.stringify(call.input || {});
+    },
+  },
+];
+
+for (const check of toolChecks) {
+  const started = performance.now();
+  const response = await fetch(`${base}${check.path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...check.headers },
+    body: JSON.stringify(check.body),
+  });
+  const raw = await response.text();
+  assert(response.ok, `${check.name}: HTTP ${response.status}: ${raw}`);
+  const payload = check.extract(JSON.parse(raw));
+  assert(payload.includes('Tokyo'), `${check.name}: expected Tokyo in tool args, got ${payload}`);
+  results.push({
+    api: check.name,
+    transport: 'json',
+    duration_seconds: (performance.now() - started) / 1000,
+    text_length: payload.length,
+  });
+  writeFileSync(join(artifacts, 'api-results.json'), JSON.stringify(results, null, 2));
+  console.log(`${check.name} (json): received get_weather tool call`);
+}
