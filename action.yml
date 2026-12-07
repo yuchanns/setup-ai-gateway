@@ -8,10 +8,10 @@ branding:
 inputs:
   model:
     description: Hugging Face repository containing the GGUF model
-    default: LiquidAI/LFM2.5-8B-A1B-GGUF
+    default: unsloth/Qwen3.5-4B-GGUF
   model-file:
     description: GGUF file in the model repository
-    default: LFM2.5-8B-A1B-Q4_K_M.gguf
+    default: Qwen3.5-4B-Q4_K_M.gguf
   port:
     description: Gateway port on the runner loopback interface
     default: '3425'
