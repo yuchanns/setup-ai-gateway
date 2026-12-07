@@ -8,12 +8,12 @@ on:
       model:
         description: Hugging Face GGUF repository
         required: false
-        default: LiquidAI/LFM2.5-8B-A1B-GGUF
+        default: unsloth/Qwen3.5-4B-GGUF
         type: string
       model-file:
         description: GGUF filename in repository
         required: false
-        default: LFM2.5-8B-A1B-Q4_K_M.gguf
+        default: Qwen3.5-4B-Q4_K_M.gguf
         type: string
       context-size:
         description: Model context window
@@ -30,8 +30,8 @@ jobs:
       - uses: ./
         id: gateway
         with:
-          model: ${{ inputs.model || 'LiquidAI/LFM2.5-8B-A1B-GGUF' }}
-          model-file: ${{ inputs.model-file || 'LFM2.5-8B-A1B-Q4_K_M.gguf' }}
+          model: ${{ inputs.model || 'unsloth/Qwen3.5-4B-GGUF' }}
+          model-file: ${{ inputs.model-file || 'Qwen3.5-4B-Q4_K_M.gguf' }}
           context-size: ${{ inputs.context-size || '131072' }}
       - name: Test APIs
         run: node tests/api.mjs "${{ steps.gateway.outputs.model }}"
@@ -51,8 +51,8 @@ jobs:
       - uses: ./
         id: gateway
         with:
-          model: ${{ inputs.model || 'LiquidAI/LFM2.5-8B-A1B-GGUF' }}
-          model-file: ${{ inputs.model-file || 'LFM2.5-8B-A1B-Q4_K_M.gguf' }}
+          model: ${{ inputs.model || 'unsloth/Qwen3.5-4B-GGUF' }}
+          model-file: ${{ inputs.model-file || 'Qwen3.5-4B-Q4_K_M.gguf' }}
           context-size: ${{ inputs.context-size || '131072' }}
       - name: Verify cross-job cache hit
         run: test "${{ steps.gateway.outputs.cache-hit }}" = "true"

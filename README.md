@@ -21,8 +21,8 @@ provides OpenAI Chat Completions, OpenAI Responses, Anthropic Messages and Gemin
 
 | Input | Description | Default |
 | --- | --- | --- |
-| `model` | Hugging Face repository containing the GGUF model. | `LiquidAI/LFM2.5-8B-A1B-GGUF` |
-| `model-file` | Path to the GGUF file within that repository. | `LFM2.5-8B-A1B-Q4_K_M.gguf` |
+| `model` | Hugging Face repository containing the GGUF model. | `unsloth/Qwen3.5-4B-GGUF` |
+| `model-file` | Path to the GGUF file within that repository. | `Qwen3.5-4B-Q4_K_M.gguf` |
 | `port` | Gateway TCP port on the runner's loopback interface. | `3425` |
 | `threads` | Number of CPU threads used for model inference. | `4` |
 | `context-size` | Context window in tokens, including the prompt and generated text. | `32768` |
