@@ -27,20 +27,8 @@ services:
       - --n-gpu-layers
       - '0'
       - --jinja
-      - --flash-attn
-      - 'on'
-      - --cache-type-k
-      - q8_0
-      - --cache-type-v
-      - q8_0
-      - --batch-size
-      - '2048'
-      - --ubatch-size
-      - '2048'
       - --reasoning
       - 'off'
-      - --reasoning-budget
-      - '0'
       - --no-webui
     healthcheck:
       test: [CMD, curl, --fail, http://localhost:8080/health]
